@@ -1,0 +1,6 @@
+# Uruchamianie ze źródeł / budowanie na Windowsie.
+# Na Arch/Debian NIE potrzebujesz pip – użyj ./install.sh
+flask>=2.2
+yt-dlp
+mutagen
+pywebview>=5 ; sys_platform == "win32"

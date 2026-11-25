@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Pulse
+GenericName=Odtwarzacz muzyki
+Comment=Twój własny Spotify bez reklam
+Exec=pulse-music %U
+Icon=pulse-music
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;spotify;youtube;muzyka;playlist;
+StartupWMClass=pulse-music
+StartupNotify=true

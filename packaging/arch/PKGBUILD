@@ -1,0 +1,16 @@
+# Pulse – własny Spotify bez reklam
+#   cd packaging/arch && makepkg -si
+pkgname=pulse-music
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Pulse - wlasny Spotify bez reklam (YouTube, pliki, playlisty, teksty, Discord RPC)"
+arch=('any')
+license=('MIT')
+depends=('python' 'python-flask' 'python-mutagen' 'python-gobject' 'gtk3' 'webkit2gtk-4.1'
+         'gst-plugins-good' 'gst-libav' 'yt-dlp')
+optdepends=('deno: pełne wsparcie YouTube w yt-dlp')
+source=()
+
+package() {
+  bash "$startdir/../linux/stage.sh" "$pkgdir"
+}
