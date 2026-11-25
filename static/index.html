@@ -14,6 +14,7 @@
   --radius:10px; --player-h:88px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -132,6 +133,24 @@ select.field{color:var(--text)}
 .ly-line.past{color:rgba(255,255,255,.6)}
 .ly-plain{white-space:pre-wrap;font-size:20px;font-weight:600;line-height:1.6}
 .ly-edit{width:100%;min-height:50vh;background:var(--panel2);border:1px solid #2c2c3a;border-radius:10px;padding:14px;color:var(--text);font:15px/1.5 ui-monospace,monospace;resize:vertical}
+/* ikony */
+.ic{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:none}
+.pp .ic{width:18px;height:18px}
+.play-big .ic{width:24px;height:24px;color:#fff}
+.btn .ic{width:16px;height:16px;margin:-2px 6px 0 -4px}
+.menu-btn .ic{width:24px;height:24px}
+.nav-item .cov .ic{width:20px;height:20px;color:var(--muted)}
+.hero .big .ic{width:64px;height:64px;color:var(--muted)}
+.drop .ic{width:28px;height:28px;margin-bottom:6px}
+.ctx .ic{width:14px;height:14px;margin-top:-2px}
+.head .ic{width:15px;height:15px}
+.row .more .ic{width:18px;height:18px}
+.icon-btn{display:inline-grid;place-items:center}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.eq i{width:3px;background:var(--accent2);border-radius:1px;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+.eq.paused i{animation:none;height:4px}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
 /* mobile */
 @media (max-width:800px){
   :root{--player-h:128px}
@@ -160,22 +179,22 @@ select.field{color:var(--text)}
   <aside class="side" id="side">
     <div class="logo"><img src="/static/logo.svg" alt="" width="32" height="32"> <span>Pulse</span></div>
     <button class="nav-item" data-view="all" id="navAll">
-      <div class="cov">♪</div><div class="meta"><b>Wszystkie utwory</b><small id="allCount">0 utworów</small></div>
+      <div class="cov"><i data-ic="library"></i></div><div class="meta"><b>Wszystkie utwory</b><small id="allCount">0 utworów</small></div>
     </button>
     <h4>Playlisty <button id="newPl" title="Nowa playlista">+</button></h4>
     <div id="plList"></div>
     <div style="flex:1"></div>
-    <button class="nav-item" id="setBtn"><div class="cov">⚙️</div><div class="meta"><b>Ustawienia</b><small>Discord, yt-dlp</small></div></button>
+    <button class="nav-item" id="setBtn"><div class="cov"><i data-ic="settings"></i></div><div class="meta"><b>Ustawienia</b><small>Discord, yt-dlp</small></div></button>
   </aside>
 
   <main class="main" id="main">
     <div class="topbar">
-      <button class="menu-btn" id="menuBtn">☰</button>
+      <button class="menu-btn" id="menuBtn"><i data-ic="menu"></i></button>
       <input class="search" id="search" placeholder="Szukaj w bibliotece…">
-      <button class="btn" id="addBtn">＋<span class="btn-label"> Dodaj utwór</span></button>
+      <button class="btn" id="addBtn"><i data-ic="plus"></i><span class="btn-label">Dodaj utwór</span></button>
     </div>
     <section class="hero">
-      <div class="big" id="heroCover">♪</div>
+      <div class="big" id="heroCover"></div>
       <div>
         <small id="heroType">Biblioteka</small>
         <h1 id="heroTitle">Wszystkie utwory</h1>
@@ -183,10 +202,10 @@ select.field{color:var(--text)}
       </div>
     </section>
     <div class="actions">
-      <button class="play-big" id="playAll" title="Odtwórz">▶</button>
-      <button class="icon-btn" id="shuffleAll" title="Losowo">🔀</button>
-      <button class="icon-btn" id="renamePl" title="Zmień nazwę" hidden>✏️</button>
-      <button class="icon-btn" id="deletePl" title="Usuń playlistę" hidden>🗑️</button>
+      <button class="play-big" id="playAll" title="Odtwórz"><i data-ic="play"></i></button>
+      <button class="icon-btn" id="shuffleAll" title="Losowo"><i data-ic="shuffle"></i></button>
+      <button class="icon-btn" id="renamePl" title="Zmień nazwę" hidden><i data-ic="pencil"></i></button>
+      <button class="icon-btn" id="deletePl" title="Usuń playlistę" hidden><i data-ic="trash"></i></button>
     </div>
     <div class="list" id="list"></div>
   </main>
@@ -194,20 +213,20 @@ select.field{color:var(--text)}
   <footer class="player">
     <div class="now">
       <img id="npCover" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
-      <div class="tx"><div class="t-title" id="npTitle">Nic nie gra</div><div class="t-artist" id="npArtist">Dodaj coś z YouTube 🙂</div></div>
+      <div class="tx"><div class="t-title" id="npTitle">Nic nie gra</div><div class="t-artist" id="npArtist">Dodaj coś z YouTube albo z dysku</div></div>
     </div>
     <div class="ctrl">
       <div class="btns">
-        <button class="icon-btn" id="shuffle" title="Losowo">🔀</button>
-        <button class="icon-btn" id="prev" title="Poprzedni">⏮</button>
-        <button class="pp" id="pp">▶</button>
-        <button class="icon-btn" id="next" title="Następny">⏭</button>
-        <button class="icon-btn" id="repeat" title="Powtarzanie">🔁</button>
-        <button class="icon-btn" id="lyBtn" title="Tekst piosenki">🎤</button>
+        <button class="icon-btn" id="shuffle" title="Losowo"><i data-ic="shuffle"></i></button>
+        <button class="icon-btn" id="prev" title="Poprzedni"><i data-ic="prev"></i></button>
+        <button class="pp" id="pp"><i data-ic="play"></i></button>
+        <button class="icon-btn" id="next" title="Następny"><i data-ic="next"></i></button>
+        <button class="icon-btn" id="repeat" title="Powtarzanie"><i data-ic="repeat"></i></button>
+        <button class="icon-btn" id="lyBtn" title="Tekst piosenki"><i data-ic="mic"></i></button>
       </div>
       <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
     </div>
-    <div class="vol"><span>🔊</span><input type="range" id="vol" min="0" max="100" value="80"></div>
+    <div class="vol"><button class="icon-btn" id="volBtn" title="Wycisz"><i data-ic="volume"></i></button><input type="range" id="vol" min="0" max="100" value="80"></div>
   </footer>
 </div>
 
@@ -220,7 +239,7 @@ select.field{color:var(--text)}
     <div class="hint">Link do całej playlisty YouTube też działa – pobierze wszystko.</div>
     <div class="row-btns"><button class="btn" id="urlGo">Pobierz z YouTube</button></div>
     <div class="or">albo</div>
-    <label class="drop" id="drop">📁 Wybierz pliki z dysku albo upuść je tutaj<br><small>mp3, ogg, opus, flac, m4a, wav</small>
+    <label class="drop" id="drop"><i data-ic="upload"></i><br>Wybierz pliki z dysku albo upuść je tutaj<br><small>mp3, ogg, opus, flac, m4a, wav</small>
       <input type="file" id="fileIn" multiple accept=".mp3,.ogg,.oga,.opus,.flac,.m4a,.aac,.wav,.webm,audio/*" hidden>
     </label>
     <div class="row-btns"><button class="btn ghost" data-close>Zamknij</button></div>
@@ -243,9 +262,9 @@ select.field{color:var(--text)}
   <div class="ly-top">
     <b id="lyTitle">Tekst</b>
     <div style="display:flex;gap:6px;flex:none">
-      <button class="icon-btn" id="lyRefresh" title="Szukaj tekstu ponownie">🔄</button>
-      <button class="icon-btn" id="lyEditBtn" title="Edytuj / wklej tekst">✏️</button>
-      <button class="icon-btn" id="lyClose" title="Zamknij">✕</button>
+      <button class="icon-btn" id="lyRefresh" title="Szukaj tekstu ponownie"><i data-ic="refresh"></i></button>
+      <button class="icon-btn" id="lyEditBtn" title="Edytuj / wklej tekst"><i data-ic="pencil"></i></button>
+      <button class="icon-btn" id="lyClose" title="Zamknij"><i data-ic="x"></i></button>
     </div>
   </div>
   <div class="ly-body" id="lyBody"></div>
@@ -273,13 +292,46 @@ select.field{color:var(--text)}
     </div>
   </div>
 </div>
-<div class="drop-all" id="dropAll">Upuść pliki muzyczne 🎵</div>
+<div class="drop-all" id="dropAll">Upuść pliki muzyczne</div>
 <div class="ctx" id="ctx"></div>
 <div class="jobs" id="jobs"></div>
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 
 <script>
+/* ---------- ikony (SVG, w stylu Spotify) */
+const ICONS = {
+  play:    {f: 1, d: ['M7 4.8v14.4a1 1 0 0 0 1.53.85l11.5-7.2a1 1 0 0 0 0-1.7L8.53 3.95A1 1 0 0 0 7 4.8z']},
+  pause:   {f: 1, d: ['M6 4h4v16H6z', 'M14 4h4v16h-4z']},
+  prev:    {f: 1, d: ['M5 4h2.5v16H5z', 'M19.5 5.2v13.6a1 1 0 0 1-1.55.83L8.6 13.1a1.3 1.3 0 0 1 0-2.2l9.35-6.53a1 1 0 0 1 1.55.83z']},
+  next:    {f: 1, d: ['M16.5 4H19v16h-2.5z', 'M4.5 5.2v13.6a1 1 0 0 0 1.55.83l9.35-6.53a1.3 1.3 0 0 0 0-2.2L6.05 4.37A1 1 0 0 0 4.5 5.2z']},
+  more:    {f: 1, d: ['M5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z', 'M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z', 'M19 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z']},
+  shuffle: {d: ['M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22', 'm18 2 4 4-4 4', 'M2 6h1.9c1.5 0 2.9.9 3.6 2.2', 'M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8', 'm18 14 4 4-4 4']},
+  repeat:  {d: ['m17 2 4 4-4 4', 'M3 11v-1a4 4 0 0 1 4-4h14', 'm7 22-4-4 4-4', 'M21 13v1a4 4 0 0 1-4 4H3']},
+  repeat1: {d: ['m17 2 4 4-4 4', 'M3 11v-1a4 4 0 0 1 4-4h14', 'm7 22-4-4 4-4', 'M21 13v1a4 4 0 0 1-4 4H3', 'M11 10h1v4']},
+  mic:     {d: ['M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z', 'M19 10v2a7 7 0 0 1-14 0v-2', 'M12 19v3']},
+  volume:  {d: ['M11 5 6 9H2v6h4l5 4V5z', 'M15.5 8.5a5 5 0 0 1 0 7', 'M19 5a10 10 0 0 1 0 14']},
+  volume1: {d: ['M11 5 6 9H2v6h4l5 4V5z', 'M15.5 8.5a5 5 0 0 1 0 7']},
+  mute:    {d: ['M11 5 6 9H2v6h4l5 4V5z', 'm22 9-6 6', 'm16 9 6 6']},
+  settings:{d: ['M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z']},
+  plus:    {d: ['M12 5v14', 'M5 12h14']},
+  menu:    {d: ['M4 6h16', 'M4 12h16', 'M4 18h16']},
+  library: {d: ['M9 18V5l12-2v13', 'M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z']},
+  playlist:{d: ['M21 15V6', 'M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', 'M12 12H3', 'M16 6H3', 'M12 18H3']},
+  pencil:  {d: ['M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z']},
+  trash:   {d: ['M3 6h18', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2']},
+  refresh: {d: ['M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8', 'M3 3v5h5', 'M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16', 'M16 16h5v5']},
+  x:       {d: ['M18 6 6 18', 'm6 6 12 12']},
+  clock:   {d: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2']},
+  upload:  {d: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm17 8-5-5-5 5', 'M12 3v12']},
+};
+function ic(name) {
+  const i = ICONS[name]; if (!i) return '';
+  const attrs = i.f ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  return `<svg class="ic" viewBox="0 0 24 24" ${attrs} aria-hidden="true">${i.d.map(d => `<path d="${d}"/>`).join('')}</svg>`;
+}
+document.querySelectorAll('i[data-ic]').forEach(e => { e.outerHTML = ic(e.dataset.ic); });
+
 const $ = s => document.querySelector(s);
 const api = async (url, opts = {}) => {
   if (opts.body && typeof opts.body !== 'string') {
@@ -291,7 +343,7 @@ const api = async (url, opts = {}) => {
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 };
-const NOCOVER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1c1c26"/><text x="32" y="42" font-size="28" text-anchor="middle" fill="#8b8b9a">♪</text></svg>');
+const NOCOVER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1c1c26"/><g transform="translate(20 20)" fill="none" stroke="#8b8b9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></g></svg>');
 const fmt = s => { s = Math.floor(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 1800); };
@@ -312,7 +364,7 @@ async function loadPlaylists() {
   S.playlists = await api('/api/playlists');
   $('#plList').innerHTML = S.playlists.map(p => `
     <button class="nav-item ${S.view === p.id ? 'active' : ''}" data-pl="${p.id}">
-      <div class="cov" style="${p.cover ? `background-image:url('${esc(p.cover)}')` : ''}">${p.cover ? '' : '♫'}</div>
+      <div class="cov" style="${p.cover ? `background-image:url('${esc(p.cover)}')` : ''}">${p.cover ? '' : ic('playlist')}</div>
       <div class="meta"><b>${esc(p.name)}</b><small>${p.count} utw.</small></div>
     </button>`).join('');
   $('#navAll').classList.toggle('active', S.view === 'all');
@@ -337,30 +389,31 @@ async function show(view) {
   $('#heroSub').textContent = `${S.tracks.length} utworów · ${Math.round(total / 60)} min`;
   const hc = $('#heroCover');
   hc.style.backgroundImage = cover ? `url('${cover}')` : '';
-  hc.textContent = cover ? '' : (view === 'all' ? '♪' : '♫');
+  hc.innerHTML = cover ? '' : ic(view === 'all' ? 'library' : 'playlist');
   $('#renamePl').hidden = $('#deletePl').hidden = view === 'all';
   renderList();
   loadPlaylists();
   $('#side').classList.remove('open');
+  saveState();
 }
 
 function renderList() {
   const cur = S.queue[S.qi];
   if (!S.tracks.length) {
-    $('#list').innerHTML = `<div class="empty">Pusto tutaj.<br>Kliknij <b>＋ Dodaj utwór</b> i wklej link z YouTube.</div>`;
+    $('#list').innerHTML = `<div class="empty">Pusto tutaj.<br>Kliknij <b>Dodaj utwór</b> i wklej link z YouTube albo przeciągnij pliki.</div>`;
     return;
   }
   const draggable = S.view !== 'all' && !$('#search').value.trim();
   $('#list').innerHTML = `
-    <div class="row head"><div class="num">#</div><div>Tytuł</div><div class="alb">Kanał</div><div class="dur">⏱</div><div></div></div>` +
+    <div class="row head"><div class="num">#</div><div>Tytuł</div><div class="alb">Kanał</div><div class="dur">${ic("clock")}</div><div></div></div>` +
     S.tracks.map((t, i) => `
     <div class="row ${cur && cur.id === t.id ? 'playing' : ''}" data-i="${i}" ${draggable ? 'draggable="true"' : ''}>
-      <div class="num">${cur && cur.id === t.id && !audio.paused ? '♪' : i + 1}</div>
+      <div class="num">${cur && cur.id === t.id ? `<span class="eq ${audio.paused ? 'paused' : ''}"><i></i><i></i><i></i></span>` : i + 1}</div>
       <div class="info"><img loading="lazy" src="${esc(t.thumbnail || NOCOVER)}" alt="">
         <div class="tx"><div class="t-title">${esc(t.title)}</div><div class="t-artist">${esc(t.artist)}</div></div></div>
       <div class="alb">${esc(t.artist)}</div>
       <div class="dur">${fmt(t.duration)}</div>
-      <button class="more" data-more="${i}">⋯</button>
+      <button class="more" data-more="${i}">${ic("more")}</button>
     </div>`).join('');
 }
 
@@ -430,11 +483,11 @@ function setRepeat(v) {
   S.repeat = v; store.set('repeat', v);
   const b = $('#repeat');
   b.classList.toggle('on', v !== 'off');
-  b.textContent = v === 'one' ? '🔂' : '🔁';
+  b.innerHTML = ic(v === 'one' ? 'repeat1' : 'repeat');
 }
 
-audio.addEventListener('play', () => { $('#pp').textContent = '⏸'; renderList(); });
-audio.addEventListener('pause', () => { $('#pp').textContent = '▶'; renderList(); });
+audio.addEventListener('play', () => { $('#pp').innerHTML = ic('pause'); renderList(); });
+audio.addEventListener('pause', () => { $('#pp').innerHTML = ic('play'); renderList(); });
 audio.addEventListener('ended', () => next(true));
 audio.addEventListener('error', () => { if (audio.src) { toast('Nie da się odtworzyć – pomijam'); setTimeout(() => next(true), 800); } });
 audio.addEventListener('timeupdate', () => {
@@ -513,7 +566,7 @@ function openCtx(i, e) {
   ctx.innerHTML = `
     <button data-a="next">Odtwórz jako następny</button>
     <hr><div class="hint" style="padding:6px 12px">Dodaj do playlisty</div>
-    <div class="sub">${others.map(p => `<button data-a="add" data-p="${p.id}">＋ ${esc(p.name)}</button>`).join('') || '<div class="hint" style="padding:6px 12px">Brak innych playlist</div>'}</div>
+    <div class="sub">${others.map(p => `<button data-a="add" data-p="${p.id}">${ic("plus")} ${esc(p.name)}</button>`).join('') || '<div class="hint" style="padding:6px 12px">Brak innych playlist</div>'}</div>
     <hr>
     <button data-a="rename">Edytuj tytuł / wykonawcę</button>
     ${t.youtube_id ? '<button data-a="yt">Otwórz na YouTube</button>' : ''}
@@ -596,7 +649,7 @@ $('#urlGo').onclick = async () => {
 };
 $('#urlIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#urlGo').click(); });
 
-const LABEL = {queued: 'W kolejce', fetching: 'Sprawdzam link', downloading: 'Pobieram', processing: 'Przetwarzam', done: 'Gotowe ✓', error: 'Błąd'};
+const LABEL = {queued: 'W kolejce', fetching: 'Sprawdzam link', downloading: 'Pobieram', processing: 'Przetwarzam', done: 'Gotowe', error: 'Błąd'};
 let pollT = null, seenDone = new Set();
 async function pollJobs() {
   clearTimeout(pollT);
@@ -667,7 +720,7 @@ function parseLRC(txt) {
 }
 async function loadLyrics(refresh = false) {
   const t = S.queue[S.qi], body = $('#lyBody');
-  if (!t) { $('#lyTitle').textContent = 'Tekst'; body.innerHTML = '<div class="empty">Najpierw coś włącz 🙂</div>'; return; }
+  if (!t) { $('#lyTitle').textContent = 'Tekst'; body.innerHTML = '<div class="empty">Najpierw coś włącz</div>'; return; }
   $('#lyTitle').textContent = `${t.title}${t.artist ? ' — ' + t.artist : ''}`;
   lyTrackId = t.id; lyLines = []; lyActive = -1;
   body.innerHTML = '<div class="empty">Szukam tekstu…</div>';
@@ -679,7 +732,7 @@ async function loadLyrics(refresh = false) {
 function renderLyrics(txt) {
   const body = $('#lyBody');
   if (!txt) {
-    body.innerHTML = `<div class="empty">Nie znalazłem tekstu.<br>Kliknij ✏️ żeby wkleić go samemu<br>
+    body.innerHTML = `<div class="empty">Nie znalazłem tekstu.<br>Kliknij ołówek u góry, żeby wkleić go samemu<br>
       <small>(możesz wkleić format .lrc z czasami [mm:ss.xx] – wtedy będzie się przewijał)</small></div>`;
     return;
   }
@@ -763,6 +816,65 @@ $('#setSave').onclick = async () => {
 };
 $('#ytUpd').onclick = async () => { toast('Aktualizuję yt-dlp…'); await api('/api/ytdlp/update', {method: 'POST'}).catch(() => {}); loadSettings(); };
 
+/* ------------------------------------------------ zapamiętywanie: co i gdzie grało */
+function stateData() {
+  const cur = S.queue[S.qi];
+  return {queue: S.queue.map(t => t.id), original: S.original.map(t => t.id),
+          current: cur ? cur.id : null, position: audio.currentTime || 0,
+          view: S.view, shuffle: S.shuffle, repeat: S.repeat, volume: audio.volume, muted: audio.muted};
+}
+let restoring = true;
+function saveState(onExit) {
+  if (restoring) return;
+  const body = JSON.stringify(stateData());
+  if (onExit && navigator.sendBeacon) navigator.sendBeacon('/api/state', new Blob([body], {type: 'application/json'}));
+  else fetch('/api/state', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body}).catch(() => {});
+}
+setInterval(() => { if (!audio.paused) saveState(); }, 3000);
+['pause', 'seeked', 'loadedmetadata'].forEach(ev => audio.addEventListener(ev, () => saveState()));
+window.addEventListener('pagehide', () => saveState(true));
+window.addEventListener('beforeunload', () => saveState(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveState(true); });
+
+async function restoreState() {
+  const st = await api('/api/state').catch(() => ({}));
+  if (typeof st.volume === 'number') { audio.volume = st.volume; $('#vol').value = st.volume * 100; $('#vol').style.setProperty('--p', st.volume * 100 + '%'); }
+  if (st.muted) audio.muted = true;
+  updateVolIcon();
+  if (st.repeat) setRepeat(st.repeat);
+  if (typeof st.shuffle === 'boolean') { S.shuffle = st.shuffle; $('#shuffle').classList.toggle('on', st.shuffle); }
+  let view = 'all';
+  if (st.view && st.view !== 'all' && S.playlists.some(p => p.id === st.view)) view = st.view;
+  if (st.queue && st.queue.length) {
+    const all = await api('/api/tracks');
+    const byId = new Map(all.map(t => [t.id, t]));
+    S.queue = st.queue.map(id => byId.get(id)).filter(Boolean);
+    S.original = (st.original || st.queue).map(id => byId.get(id)).filter(Boolean);
+    S.qi = S.queue.findIndex(t => t.id === st.current);
+    if (S.qi >= 0) {
+      const pos = st.position || 0;
+      audio.addEventListener('loadedmetadata', () => {
+        audio.currentTime = Math.min(pos, Math.max(0, (audio.duration || pos) - 1));
+        $('#cur').textContent = fmt(audio.currentTime);
+        const p = audio.duration ? audio.currentTime / audio.duration * 1000 : 0;
+        $('#seek').value = p; $('#seek').style.setProperty('--p', p / 10 + '%');
+      }, {once: true});
+      loadTrack(false);   // gotowe do grania, ale bez autostartu – klikasz play i lecisz dalej
+    } else { S.queue = []; S.original = []; S.qi = -1; }
+  }
+  await show(view);
+  restoring = false;
+}
+
+/* ------------------------------------------------ głośność / wyciszenie */
+function updateVolIcon() {
+  const v = audio.muted ? 0 : audio.volume;
+  $('#volBtn').innerHTML = ic(v === 0 ? 'mute' : v < 0.5 ? 'volume1' : 'volume');
+}
+$('#volBtn').onclick = () => { audio.muted = !audio.muted; updateVolIcon(); saveState(); };
+$('#vol').addEventListener('input', () => { if (audio.muted) audio.muted = false; updateVolIcon(); });
+$('#vol').addEventListener('change', () => saveState());
+
 /* ------------------------------------------------ modale */
 function closeModals() { document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModals);
@@ -774,7 +886,7 @@ document.addEventListener('keydown', e => {
 });
 
 setShuffle(S.shuffle); setRepeat(S.repeat);
-show('all'); pollJobs();
+loadPlaylists().then(restoreState); pollJobs();
 </script>
 </body>
 </html>

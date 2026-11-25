@@ -23,7 +23,7 @@ from flask import Flask, jsonify, request, send_from_directory, abort
 from discord_rpc import DiscordRPC, build_activity
 
 APP_NAME = "Pulse"
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 # w zbudowanej aplikacji (PyInstaller) pliki leżą w sys._MEIPASS
 RES_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 
@@ -693,6 +693,29 @@ def presence():
         if track and data.get("playing") and settings.get("discord_rpc"):
             track = ensure_remote_cover(track)
     rpc.set_activity(build_activity(track, data.get("playing"), float(data.get("position") or 0)))
+    return jsonify(ok=True)
+
+
+STATE_PATH = os.path.join(DATA_DIR, "state.json")
+
+
+@app.get("/api/state")
+def get_state():
+    """Co grało przy zamknięciu: kolejka, utwór, minuta, głośność, losowo/powtarzanie."""
+    try:
+        with open(STATE_PATH, encoding="utf-8") as f:
+            return jsonify(json.load(f))
+    except (OSError, ValueError):
+        return jsonify({})
+
+
+@app.route("/api/state", methods=["PUT", "POST"])   # POST = sendBeacon przy zamykaniu
+def put_state():
+    data = request.get_json(force=True, silent=True) or {}
+    tmp = STATE_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    os.replace(tmp, STATE_PATH)       # atomowo – zamknięcie w trakcie zapisu nic nie zepsuje
     return jsonify(ok=True)
 
 
