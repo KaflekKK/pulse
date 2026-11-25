@@ -1,7 +1,7 @@
 # Pulse – własny Spotify bez reklam
 #   cd packaging/arch && makepkg -si
 pkgname=pulse-music
-pkgver=1.0.1
+pkgver=1.0.2
 pkgrel=1
 pkgdesc="Pulse - wlasny Spotify bez reklam (YouTube, pliki, playlisty, teksty, Discord RPC)"
 arch=('any')

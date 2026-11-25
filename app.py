@@ -23,7 +23,7 @@ from flask import Flask, jsonify, request, send_from_directory, abort
 from discord_rpc import DiscordRPC, build_activity
 
 APP_NAME = "Pulse"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 # w zbudowanej aplikacji (PyInstaller) pliki leżą w sys._MEIPASS
 RES_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 

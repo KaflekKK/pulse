@@ -210,32 +210,41 @@ class DiscordRPC:
             time.sleep(2)
 
 
+def cover_url(track):
+    """Okładka, którą Discord da radę pobrać (publiczny https, jpg/png)."""
+    if track.get("youtube_id"):
+        # stały jpg 16:9 bez czarnych pasów (yt-dlp często daje .webp, którego Discord nie łyka)
+        return f"https://i.ytimg.com/vi/{track['youtube_id']}/mqdefault.jpg"
+    thumb = track.get("thumbnail") or ""
+    if thumb.startswith("https://") and not thumb.lower().split("?")[0].endswith(".webp") and len(thumb) < 250:
+        return thumb
+    return None   # własny plik – okładka jest tylko na Twoim dysku, Discord jej nie zobaczy
+
+
 def build_activity(track, playing, position):
-    """Zamienia utwór z bazy na aktywność Discorda."""
+    """Zamienia utwór z bazy na aktywność Discorda (wygląd jak Spotify)."""
     if not track or not playing:
         return None
+
     def fit(s, fallback):
         s = (s or "").strip() or fallback
         return (s + "  ")[:128] if len(s) < 2 else s[:128]
+
     now = int(time.time() * 1000)
     start = now - int(position * 1000)
+    cover = cover_url(track)
     act = {
-        "type": 2,  # "Słucha"
+        "type": 2,                    # "Słucha ..."
+        "status_display_type": 1,     # pod nickiem: wykonawca (jak Spotify), nie nazwa aplikacji
         "details": fit(track["title"], "Nieznany utwór"),
-        "state": fit(track["artist"], "Pulse"),
+        "state": fit(track["artist"], "Nieznany wykonawca"),
         "timestamps": {"start": start},
-        "assets": {
-            "large_image": "logo",
-            "large_text": fit(track["title"], "Pulse"),
-            "small_image": "logo",
-            "small_text": "Pulse",
-        },
+        "assets": {"large_image": cover or "logo"},
     }
+    if cover:
+        act["assets"].update(small_image="logo", small_text="Pulse")
     if track.get("duration"):
         act["timestamps"]["end"] = start + int(track["duration"]) * 1000
-    thumb = track.get("thumbnail") or ""
-    if thumb.startswith("https://"):          # okładki z YouTube Discord pobierze sam
-        act["assets"]["large_image"] = thumb
     if track.get("youtube_id"):
         act["buttons"] = [{"label": "Posłuchaj na YouTube",
                            "url": f"https://www.youtube.com/watch?v={track['youtube_id']}"}]
