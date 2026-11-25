@@ -16,45 +16,22 @@ OP_HANDSHAKE, OP_FRAME, OP_CLOSE = 0, 1, 2
 
 
 class _Pipe:
-    """Połączenie IPC z Discordem."""
+    """Jedno połączenie IPC z jednym klientem Discorda."""
 
-    def __init__(self):
+    def __init__(self, path):
+        self.path = path
         self.sock = None
         self.f = None
+        self.user = "?"
 
-    @staticmethod
-    def _unix_paths():
-        bases = [os.environ.get(k) for k in ("XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP")]
-        bases = [b for b in bases if b] + ["/tmp"]
-        subs = ["", "app/com.discordapp.Discord", "app/com.discordapp.DiscordCanary",
-                "snap.discord", "snap.discord-canary",
-                ".flatpak/dev.vencord.Vesktop/xdg-run", "app/dev.vencord.Vesktop"]
-        for b in bases:
-            for s in subs:
-                for i in range(10):
-                    yield os.path.join(b, s, f"discord-ipc-{i}")
-
-    def connect(self):
+    def open(self):
         if sys.platform == "win32":
-            for i in range(10):
-                try:
-                    self.f = open(rf"\\.\pipe\discord-ipc-{i}", "r+b", buffering=0)
-                    return True
-                except OSError:
-                    continue
-            return False
-        for path in self._unix_paths():
-            if not os.path.exists(path):
-                continue
-            try:
-                s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-                s.settimeout(3)
-                s.connect(path)
-                self.sock = s
-                return True
-            except OSError:
-                continue
-        return False
+            self.f = open(self.path, "r+b", buffering=0)
+        else:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(3)
+            s.connect(self.path)
+            self.sock = s
 
     def _write(self, data):
         if self.f:
@@ -90,18 +67,41 @@ class _Pipe:
         self.f = self.sock = None
 
 
+def _all_ipc_paths():
+    """Wszystkie gniazda Discorda na komputerze (oficjalny, flatpak, snap, Vesktop, arRPC...)."""
+    if sys.platform == "win32":
+        return [rf"\\.\pipe\discord-ipc-{i}" for i in range(10)]
+    bases = [os.environ.get(k) for k in ("XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP")]
+    bases = [b for b in bases if b] + ["/tmp", f"/run/user/{os.getuid()}"]
+    subs = ["", "app/com.discordapp.Discord", "app/com.discordapp.DiscordCanary",
+            "app/com.discordapp.DiscordPTB", "snap.discord", "snap.discord-canary",
+            ".flatpak/dev.vencord.Vesktop/xdg-run", "app/dev.vencord.Vesktop"]
+    seen, out = set(), []
+    for b in bases:
+        for s in subs:
+            for i in range(10):
+                p = os.path.join(b, s, f"discord-ipc-{i}")
+                if os.path.exists(p):
+                    real = os.path.realpath(p)
+                    if real not in seen:
+                        seen.add(real)
+                        out.append(p)
+    return out
+
+
 class DiscordRPC:
     """
-    Wątek w tle: trzyma najnowszy stan i wysyła go do Discorda
-    (max ~1 aktualizacja / 2 s, żeby nie wpaść w limit Discorda).
+    Wątek w tle. Łączy się z KAŻDYM uruchomionym Discordem naraz
+    (np. Discord + drugi klient na multikoncie, albo Discord + arRPC)
+    i wysyła mu najnowszy stan (max ~1 aktualizacja / 2 s).
     """
 
     def __init__(self):
         self.client_id = ""
         self.enabled = False
-        self.pipe = None
+        self.pipes = {}              # path -> _Pipe
         self.connected_id = None
-        self.pending = None          # najnowsza aktywność do wysłania (None = wyczyść)
+        self.pending = None          # najnowsza aktywność (None = wyczyść)
         self.dirty = False
         self.status = "wyłączone"
         self.cv = threading.Condition()
@@ -125,67 +125,88 @@ class DiscordRPC:
         self.set_activity(None)
 
     # ---- wnętrze
-    def _disconnect(self):
-        if self.pipe:
-            self.pipe.close()
-        self.pipe = None
+    def _drop(self, path):
+        p = self.pipes.pop(path, None)
+        if p:
+            p.close()
+
+    def _disconnect_all(self):
+        for path in list(self.pipes):
+            self._drop(path)
         self.connected_id = None
 
-    def _ensure(self):
-        if self.pipe and self.connected_id == self.client_id:
-            return True
-        self._disconnect()
-        p = _Pipe()
-        if not p.connect():
-            self.status = "Discord nie jest uruchomiony"
-            return False
-        try:
-            r = p.send(OP_HANDSHAKE, {"v": 1, "client_id": self.client_id})
-            if r.get("evt") != "READY":
-                raise ConnectionError(r)
-        except Exception as e:  # noqa
-            p.close()
-            self.status = f"Błąd połączenia: {e}"
-            return False
-        self.pipe, self.connected_id = p, self.client_id
-        user = (r.get("data") or {}).get("user") or {}
-        self.status = f"Połączono jako {user.get('username', '?')}"
-        return True
+    def _scan(self):
+        """Dołącza nowe klienty Discorda, które pojawiły się od ostatniego razu."""
+        if self.connected_id != self.client_id:
+            self._disconnect_all()
+            self.connected_id = self.client_id
+        new = []
+        for path in _all_ipc_paths():
+            if path in self.pipes:
+                continue
+            p = _Pipe(path)
+            try:
+                p.open()
+                r = p.send(OP_HANDSHAKE, {"v": 1, "client_id": self.client_id})
+                if r.get("evt") != "READY":
+                    raise ConnectionError(r)
+                p.user = ((r.get("data") or {}).get("user") or {}).get("username", "?")
+                self.pipes[path] = p
+                new.append(p)
+            except Exception:  # noqa – zajęte / martwe gniazdo
+                p.close()
+        return new
 
-    def _push(self, activity):
-        resp = self.pipe.send(OP_FRAME, {
-            "cmd": "SET_ACTIVITY",
-            "args": {"pid": os.getpid(), "activity": activity},
-            "nonce": str(uuid.uuid4()),
-        })
-        if resp.get("evt") == "ERROR":
-            raise ValueError((resp.get("data") or {}).get("message"))
+    def _update_status(self):
+        if not self.enabled:
+            self.status = "wyłączone"
+        elif not self.pipes:
+            self.status = "Discord nie jest uruchomiony"
+        else:
+            self.status = "Połączono: " + ", ".join(p.user for p in self.pipes.values())
+
+    def _push_all(self, activity):
+        for path, p in list(self.pipes.items()):
+            try:
+                resp = p.send(OP_FRAME, {
+                    "cmd": "SET_ACTIVITY",
+                    "args": {"pid": os.getpid(), "activity": activity},
+                    "nonce": str(uuid.uuid4()),
+                })
+                if resp.get("evt") == "ERROR":
+                    self.status = f"Discord odrzucił dane: {(resp.get('data') or {}).get('message')}"
+            except Exception:  # noqa – ten klient się zamknął
+                self._drop(path)
 
     def _loop(self):
         while True:
             with self.cv:
-                while not self.dirty:
-                    # co 15 s sprawdzamy, czy Discord się nie pojawił / nie zniknął
-                    if not self.cv.wait(timeout=15) and self.enabled and self.pending and not self.pipe:
-                        self.dirty = True
+                if not self.dirty:
+                    self.cv.wait(timeout=15)
+                force = self.dirty
                 self.dirty = False
                 enabled, activity = self.enabled, self.pending
             try:
                 if not enabled:
-                    if self.pipe:
-                        try:
-                            self._push(None)
-                        except Exception:  # noqa
-                            pass
-                    self._disconnect()
-                    self.status = "wyłączone"
-                elif self._ensure():
-                    self._push(activity)
-            except ValueError as e:
-                self.status = f"Discord odrzucił dane: {e}"
-            except Exception:  # noqa – Discord zamknięty w trakcie
-                self._disconnect()
-                self.status = "Rozłączono – spróbuję ponownie"
+                    if self.pipes:
+                        self._push_all(None)
+                    self._disconnect_all()
+                else:
+                    new = self._scan()
+                    if force:
+                        self._push_all(activity)
+                    elif new and activity:
+                        # nowy Discord włączony w trakcie słuchania
+                        for p in new:
+                            try:
+                                p.send(OP_FRAME, {"cmd": "SET_ACTIVITY",
+                                                  "args": {"pid": os.getpid(), "activity": activity},
+                                                  "nonce": str(uuid.uuid4())})
+                            except Exception:  # noqa
+                                self._drop(p.path)
+            except Exception:  # noqa
+                pass
+            self._update_status()
             time.sleep(2)
 
 

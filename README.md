@@ -25,7 +25,7 @@ Ręcznie:
 Na Archu warto też zainstalować `sudo pacman -S deno`, bo yt-dlp korzysta z niego przy YouTube.
 
 ### Windows
-Uruchom instalator `PulseSetup-1.0.0.exe`. Instaluje się jak Spotify: bez admina, ze skrótem w menu Start i na pulpicie.
+Uruchom instalator `PulseSetup-1.0.1.exe`. Instaluje się jak Spotify: bez admina, ze skrótem w menu Start i na pulpicie.
 
 Instalator zbudujesz na dwa sposoby:
 1. **Na Windowsie:** kliknij dwa razy `build_windows.bat`. Gotowy plik pojawi się w `dist\`.
