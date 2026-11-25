@@ -215,10 +215,12 @@ def cover_url(track):
     if track.get("youtube_id"):
         # stały jpg 16:9 bez czarnych pasów (yt-dlp często daje .webp, którego Discord nie łyka)
         return f"https://i.ytimg.com/vi/{track['youtube_id']}/mqdefault.jpg"
+    if track.get("remote_cover"):
+        return track["remote_cover"]       # znaleziona w iTunes / Deezer
     thumb = track.get("thumbnail") or ""
     if thumb.startswith("https://") and not thumb.lower().split("?")[0].endswith(".webp") and len(thumb) < 250:
         return thumb
-    return None   # własny plik – okładka jest tylko na Twoim dysku, Discord jej nie zobaczy
+    return None   # nic nie znaleziono – zostaje logo Pulse
 
 
 def build_activity(track, playing, position):

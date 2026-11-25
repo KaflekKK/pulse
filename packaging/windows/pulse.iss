@@ -1,6 +1,6 @@
 ; Instalator Pulse dla Windowsa (Inno Setup 6)
 ; Instaluje dla bieżącego użytkownika, bez admina – tak jak Spotify.
-#define AppVer "1.0.2"
+#define AppVer "1.0.3"
 
 [Setup]
 AppId={{6E1C2B57-4A0B-4F7C-9E55-5A1C0D7E2B11}

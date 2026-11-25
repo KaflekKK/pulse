@@ -23,7 +23,7 @@ from flask import Flask, jsonify, request, send_from_directory, abort
 from discord_rpc import DiscordRPC, build_activity
 
 APP_NAME = "Pulse"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 # w zbudowanej aplikacji (PyInstaller) pliki leżą w sys._MEIPASS
 RES_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 
@@ -151,6 +151,8 @@ def init_db():
         cols = {r[1] for r in c.execute("PRAGMA table_info(tracks)")}
         if "lyrics" not in cols:
             c.execute("ALTER TABLE tracks ADD COLUMN lyrics TEXT")
+        if "remote_cover" not in cols:   # publiczny URL okładki (dla Discorda)
+            c.execute("ALTER TABLE tracks ADD COLUMN remote_cover TEXT")
         if "source" not in cols:
             c.execute("ALTER TABLE tracks ADD COLUMN source TEXT DEFAULT 'youtube'")
         c.commit()
@@ -634,6 +636,52 @@ def put_settings():
     return get_settings()
 
 
+def http_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Pulse/1.0"})
+    with urllib.request.urlopen(req, timeout=5) as r:
+        return json.loads(r.read().decode())
+
+
+def lookup_cover(title, artist):
+    """Szuka okładki w internecie (iTunes, potem Deezer). Zwraca publiczny URL albo ""."""
+    t, a = clean_for_search(title, artist)
+    q = f"{a} {t}".strip()
+    if not q:
+        return ""
+    try:
+        res = http_json("https://itunes.apple.com/search?" + urllib.parse.urlencode(
+            {"term": q, "entity": "song", "limit": 5}))
+        for hit in res.get("results", []):
+            if hit.get("artworkUrl100"):
+                return hit["artworkUrl100"].replace("100x100bb", "600x600bb")
+    except Exception:  # noqa
+        pass
+    try:
+        dq = f'artist:"{a}" track:"{t}"' if a else t
+        res = http_json("https://api.deezer.com/search?" + urllib.parse.urlencode({"q": dq}))
+        for hit in res.get("data", []):
+            cover = (hit.get("album") or {}).get("cover_xl")
+            if cover:
+                return cover
+    except Exception:  # noqa
+        pass
+    return ""
+
+
+def ensure_remote_cover(track):
+    """Dla własnych plików: znajdź okładkę raz i zapamiętaj (też jako okładkę w aplikacji, jeśli brak)."""
+    if track.get("youtube_id") or track.get("remote_cover") is not None:
+        return track
+    url = lookup_cover(track["title"], track["artist"])
+    with closing(db()) as c:
+        c.execute("UPDATE tracks SET remote_cover=? WHERE id=?", (url, track["id"]))
+        if url and not track.get("thumbnail"):
+            c.execute("UPDATE tracks SET thumbnail=? WHERE id=?", (url, track["id"]))
+        c.commit()
+    track["remote_cover"] = url
+    return track
+
+
 @app.post("/api/presence")
 def presence():
     data = request.get_json(force=True)
@@ -642,6 +690,8 @@ def presence():
         with closing(db()) as c:
             r = c.execute("SELECT * FROM tracks WHERE id=?", (data["track_id"],)).fetchone()
             track = dict(r) if r else None
+        if track and data.get("playing") and settings.get("discord_rpc"):
+            track = ensure_remote_cover(track)
     rpc.set_activity(build_activity(track, data.get("playing"), float(data.get("position") or 0)))
     return jsonify(ok=True)
 
